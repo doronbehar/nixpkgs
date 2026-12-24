@@ -1,6 +1,7 @@
 {
   lib,
   stdenv,
+  buildPackages,
   fetchFromGitHub,
   fetchpatch,
   meson,
@@ -71,6 +72,11 @@ stdenv.mkDerivation rec {
   ];
 
   strictDeps = true;
+
+  # necessary to compile leancrypto-fips-hasher, which runs during the build to
+  # insert the FIPS integrity digest into the shared object
+  # see meson.build for details
+  depsBuildBuild = [ buildPackages.stdenv.cc ];
 
   nativeBuildInputs = [
     meson
