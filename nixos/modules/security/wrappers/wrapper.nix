@@ -35,8 +35,12 @@ stdenv.mkDerivation {
   installPhase =
     # Until something like https://github.com/NixOS/nixpkgs/pull/515233 is
     # done, hack in static-pie for ASLR. -static is typically appended to in
-    # makeStaticBinaries adapter, so override it entirely.
-    lib.optionalString (stdenv.hostPlatform.isStatic) ''
+    # makeStaticBinaries adapter, so override it entirely. Only on platforms
+    # whose gcc `*link:` spec implements static-pie, hence the hasStaticPie
+    # guard: elsewhere this replaces the adapter's -static with a flag the spec
+    # ignores, and the wrapper silently comes out dynamically linked (see the
+    # check below).
+    lib.optionalString (stdenv.hostPlatform.isStatic && stdenv.hostPlatform.hasStaticPie) ''
       export NIX_CFLAGS_LINK="-static-pie"
     ''
     + ''
