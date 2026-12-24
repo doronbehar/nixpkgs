@@ -318,6 +318,17 @@ let
         # has the `staticMarker`.
         isStatic = final.isWasi || final.isRedox;
 
+        # It is important that hasStaticPie==false when gcc's `*link:` spec for
+        # the target has no `%{static-pie:...}` case.  Targets that define their
+        # own LINK_SPEC rather than using GNU_USER_TARGET_LINK_SPEC only ever
+        # test `static`, so `-static-pie` passes neither `-Bstatic` nor
+        # `--no-dynamic-linker` and the linker silently emits a *dynamically*
+        # linked executable; non-ELF targets (MinGW, Cygwin) don't implement
+        # `-static-pie` at all.  As with `hasSharedLibraries`, the toolchain
+        # accepts the flag and produces a silently wrong build product instead
+        # of failing, so this has to be known ahead of time.
+        hasStaticPie = with final; isElf && !(isAarch32 || isMips || isSparc || isM68k);
+
         # Just a guess, based on `system`
         inherit
           (
